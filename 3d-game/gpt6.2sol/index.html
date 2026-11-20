@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf0ee">
+  <meta name="description" content="在一颗迷你星球上收集星晶、穿越地平线。">
+  <title>Orbit Serpent · 星环贪吃蛇</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="engine.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="orbit-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2"/><ellipse cx="12" cy="12" rx="11" ry="3.7" transform="rotate(-34 12 12)"/><circle cx="18.5" cy="6.5" r="1.35" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="audio-icon" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-8a7 7 0 0 1 0 10"/></symbol>
+    <symbol id="mute-icon" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zm5 5 5 5m0-5-5 5"/></symbol>
+    <symbol id="help-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.1a2.4 2.4 0 0 1 4.7.5c0 1.9-2.4 2-2.4 3.8m0 2.5h.01"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="redo-icon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.6 5m1.6-5V5m0 6h-6"/></symbol>
+    <symbol id="crystal-icon" viewBox="0 0 24 24"><path d="m12 2 6 9-6 11-6-11z" fill="currentColor" fill-opacity=".15"/><path d="m12 2 2 9-2 11-2-11zM6 11h12"/></symbol>
+    <symbol id="record-icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12m0-12L6 18"/><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="hand-icon" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-3a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-13 3l-3-4a1.6 1.6 0 0 1 2.5-2z"/></symbol>
+    <symbol id="compass-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" opacity=".6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-7-3-1.2 4.8L9 15l1.2-4.8z"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#orbit-icon"/></svg></span>
+        <span>ORBIT<span class="brand-accent">/</span>SERPENT</span>
+      </div>
+      <div class="top-actions">
+        <button id="audio" class="icon-button" type="button" aria-label="开启音效" aria-pressed="false" title="开启音效"><svg aria-hidden="true"><use href="#mute-icon"/></svg></button>
+        <button id="help" class="help-button" type="button"><svg aria-hidden="true"><use href="#help-icon"/></svg><span>玩法</span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow"><span></span> 球面街机 <b>·</b> 3D</p>
+        <h1 id="title">Orbit<br> <em>Serpent<span>.</span></em></h1>
+        <p class="subtitle">星环贪吃蛇</p>
+        <p class="description">沿球面收集星晶。<br>每吃一颗，蛇身就会长一截。</p>
+      </section>
+
+      <section id="arena" class="arena" data-state="ready" aria-label="球面贪吃蛇游戏区">
+        <canvas id="space" aria-hidden="true"></canvas>
+        <canvas id="world" aria-hidden="true"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="scene-top">
+          <div id="status" class="status" role="status"><i></i><span id="status-text">等待起航</span></div>
+          <div class="observation"><svg aria-hidden="true"><use href="#compass-icon"/></svg><span>NACRE<small>晶晕星</small></span></div>
+        </div>
+        <div class="scene-bottom">
+          <span class="legend"><svg aria-hidden="true"><use href="#crystal-icon"/></svg> 星晶 <strong>+10</strong></span>
+          <span id="camera-label"><svg aria-hidden="true"><use href="#hand-icon"/></svg><span>拖动探索</span></span>
+        </div>
+        <div id="message" class="scene-message" hidden>
+          <p id="message-title"></p>
+          <span id="message-note"></span>
+        </div>
+        <p id="graphics-note" class="graphics-note" hidden>此浏览器无法启动 3D 渲染。请在启用 WebGL 的浏览器中打开。</p>
+      </section>
+
+      <section class="console" aria-label="游戏控制和得分">
+        <div class="game-actions">
+          <button id="action" class="primary" type="button"><svg aria-hidden="true"><use href="#play-icon"/></svg><span>开始游戏</span></button>
+          <button id="restart" class="restart icon-button" type="button" title="重新开始" aria-label="重新开始" hidden><svg aria-hidden="true"><use href="#redo-icon"/></svg></button>
+        </div>
+        <div class="scoreboard">
+          <div class="stat">
+            <span class="stat-label"><svg aria-hidden="true"><use href="#crystal-icon"/></svg> 当前得分</span>
+            <output id="score" aria-label="当前得分">00</output>
+          </div>
+          <div class="stat">
+            <span class="stat-label"><svg aria-hidden="true"><use href="#record-icon"/></svg> 最高记录</span>
+            <output id="best" aria-label="最高记录">00</output>
+          </div>
+        </div>
+        <div class="dpad" aria-label="方向控制">
+          <button type="button" data-direction="up" aria-label="向上">↑</button>
+          <button type="button" data-direction="left" aria-label="向左">←</button>
+          <button type="button" data-direction="down" aria-label="向下">↓</button>
+          <button type="button" data-direction="right" aria-label="向右">→</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="keyboard-hints">
+        <div class="key-group"><span class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>方向键或 WASD 转向</span></div>
+        <div class="key-group"><kbd class="space-key">Space</kbd><span>开始 / 暂停</span></div>
+      </div>
+      <div class="touch-hint">滑动球面或点按方向键转向</div>
+      <button id="recenter" class="text-button" type="button"><svg aria-hidden="true"><use href="#compass-icon"/></svg>重置视角</button>
+    </footer>
+  </div>
+
+  <dialog id="instructions" aria-labelledby="instructions-title">
+    <button id="close-help" class="icon-button close-help" type="button" aria-label="关闭玩法"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    <span class="dialog-mark"><svg aria-hidden="true"><use href="#orbit-icon"/></svg></span>
+    <h2 id="instructions-title">如何游玩</h2>
+    <ul>
+      <li>蛇在球面上持续滑行。用方向键或 <b>WASD</b> 转向，手机上也可以滑动球面或点按方向键。</li>
+      <li>每颗星晶得 <b>10 分</b>，蛇身会变长，速度会逐渐加快。避开自己的尾巴。</li>
+      <li>按 <b>空格</b> 开始或暂停。待命或暂停时，可拖动检查星球的另一面。</li>
+    </ul>
+    <button id="got-it" class="primary" type="button">知道了</button>
+  </dialog>
+</body>
+</html>
