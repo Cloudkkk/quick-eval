@@ -1,31 +1,55 @@
 # ai-test
 
-用同一个需求对比不同模型生成的效果。每个模型的产出放在单独的目录里，便于并排查看和 diff。
+按主题/测试分目录，用同一个需求对比不同模型生成的效果。每个模型的产出放在对应测试下的单独目录里，便于并排查看和 diff。
 
-## 需求（所有模型使用相同输入）
+## 目录结构
 
-> 给 https://github.com/Cloudkkk 用户生成一个个人Blog页面
+- [`blog/`](blog/) — 个人 Blog 页面生成对比
+- [`3d-game/`](3d-game/) — 3D 球面贪吃蛇游戏生成对比
 
-## 目录
-
-| 目录 | 模型 | 生成日期 | 说明 |
-| --- | --- | --- | --- |
-| [opus-5.5/](opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-20 | 单文件 HTML，头像以 base64 内嵌，字体走 Google Fonts |
-| [gpt6.2sol/](gpt6.2sol/index.html) | GPT-6.2 Sol，Codex 桌面端 | 2026-11-20 | 静态 HTML、CSS 和 JavaScript，含三篇独立笔记及本地云海封面 |
-| [gemini-4-neon/](gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-20 | 多文件纯静态（HTML/CSS/JS），无构建依赖，内置水景 Canvas 与五声合成音，字体走 Google Fonts |
-
-新增模型时，按 `<模型名>/index.html` 建目录，并在上表补一行。
+新增测试时在根目录建 `<测试名>/`；在同一测试下新增模型时，按 `<测试名>/<模型名>/index.html` 建目录，并在对应表格补一行。
 
 ## 查看
 
 直接用浏览器打开对应目录下的 `index.html` 即可，无需构建。
 
-## 备注（opus-5.5）
+---
+
+## 1. `blog/`
+
+**需求（所有模型使用相同输入）：**
+
+> 给 https://github.com/Cloudkkk 用户生成一个个人Blog页面
+
+| 目录 | 模型 | 生成日期 | 说明 |
+| --- | --- | --- | --- |
+| [blog/opus-5.5/](blog/opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-20 | 单文件 HTML，头像以 base64 内嵌，字体走 Google Fonts |
+| [blog/gpt6.2sol/](blog/gpt6.2sol/index.html) | GPT-6.2 Sol，Codex 桌面端 | 2026-11-20 | 静态 HTML、CSS 和 JavaScript，含三篇独立笔记及本地云海封面 |
+| [blog/gemini-4-neon/](blog/gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-20 | 多文件纯静态（HTML/CSS/JS），无构建依赖，内置水景 Canvas 与五声合成音，字体走 Google Fonts |
+
+### 备注（blog/opus-5.5）
 
 - 数据来自 GitHub 公开 API（资料、仓库列表、README、近期动态），截至 2026-11-20。
 - `Cloudkkk/Blogs` 仓库为空，因此页面里的“项目手记”是根据各仓库 README 和描述整理的，不是作者本人写的文章。
 
-## 备注（gemini-4-neon）
+### 备注（blog/gemini-4-neon）
 
 - 数据来自 GitHub 公开仓库、README、架构文档与近期公开提交记录，截至 2026-11-20。
 - `Cloudkkk/Blogs` 仓库为空，页面里的 6 篇技术笔记与 10 个项目条目均对照各公开仓库源码与文档整理，不是作者本人发布的博客原文。
+
+---
+
+## 2. `3d-game/`
+
+**需求（所有模型使用相同输入）：**
+
+> 参考 https://shreyeahhs.github.io/comic-planet/ 和 https://tinyskies.vercel.app/ 做一个 3d球版本的贪吃蛇游戏，设计尽可能精细，全部素材均需要自己生成或绘制。
+
+| 目录 | 模型 | 生成日期 | 说明 |
+| --- | --- | --- | --- |
+| [3d-game/gemini-4-neon/](3d-game/gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-20 | Three.js + 自定义漫画网点/海面/天穹 GLSL 着色器，100% 程序生成 3D 模型、手绘 Canvas 贴图、SVG UI 与 Web Audio 音效；已打包单文件离线可玩 `index.html`，并保留完整模块化 `src/` 源码 |
+
+### 备注（3d-game/gemini-4-neon）
+
+- 游戏名 **PLANET COIL!**，支持 3 套自绘蛇皮（`Emerald Sprout` / `Sky Aviator` / `Starlight Koi`）、3 档模式（`Cozy` / `Arcade` / `Turbo`）、晴日/黄昏/星空夜景切换、一键开关漫画墨线与网点、半球雷达及 `Esc` 360° 全景轨道观赏。
+- 如需修改源码重新打包，可在 `3d-game/gemini-4-neon/` 下运行 `npm install && node build.mjs` 重新生成单文件 `index.html`。
