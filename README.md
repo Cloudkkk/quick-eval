@@ -48,8 +48,15 @@
 | 目录 | 模型 | 生成日期 | 说明 |
 | --- | --- | --- | --- |
 | [3d-game/gemini-4-neon/](3d-game/gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-20 | Three.js + 自定义漫画网点/海面/天穹 GLSL 着色器，100% 程序生成 3D 模型、手绘 Canvas 贴图、SVG UI 与 Web Audio 音效；已打包单文件离线可玩 `index.html`，并保留完整模块化 `src/` 源码 |
+| [3d-game/opus-5.5/](3d-game/opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-20 | 单文件 HTML，Three.js（r160，jsDelivr CDN）+ 卡通三阶光照与背面描边，模型、贴图、地形全部程序生成，Web Audio 合成音乐与音效，字体走 Google Fonts |
 
 ### 备注（3d-game/gemini-4-neon）
 
 - 游戏名 **PLANET COIL!**，支持 3 套自绘蛇皮（`Emerald Sprout` / `Sky Aviator` / `Starlight Koi`）、3 档模式（`Cozy` / `Arcade` / `Turbo`）、晴日/黄昏/星空夜景切换、一键开关漫画墨线与网点、半球雷达及 `Esc` 360° 全景轨道观赏。
 - 如需修改源码重新打包，可在 `3d-game/gemini-4-neon/` 下运行 `npm install && node build.mjs` 重新生成单文件 `index.html`。
+
+### 备注（3d-game/opus-5.5）
+
+- 游戏名 **贪吃蛇星球 / SNAKE PLANET**：低多边形噪声地形星球（湖泊、沙滩、草地、雪顶），松树、蘑菇、小屋、风车等为障碍物；拖横幅的双翼飞机、云、月亮环绕星球。
+- 苹果/梨 +10、葡萄 +20、限时金星 +50，2.6 秒内连吃有连击加成（最高 ×5）；指南针指向最近果子（有金星时优先）；4 套蛇皮；空格冲刺带漫画速度线；吃到东西弹出漫画爆炸字。
+- 支持键盘与手机触屏按钮；最高分存在浏览器 localStorage。需要联网加载 Three.js 和字体。
