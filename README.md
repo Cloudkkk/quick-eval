@@ -11,6 +11,7 @@
 | 目录 | 模型 | 生成日期 | 说明 |
 | --- | --- | --- | --- |
 | [opus-5.5/](opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-20 | 单文件 HTML，头像以 base64 内嵌，字体走 Google Fonts |
+| [gpt6.2sol/](gpt6.2sol/index.html) | GPT-6.2 Sol，Codex 桌面端 | 2026-11-20 | 静态 HTML、CSS 和 JavaScript，含三篇独立笔记及本地云海封面 |
 
 新增模型时，按 `<模型名>/index.html` 建目录，并在上表补一行。
 

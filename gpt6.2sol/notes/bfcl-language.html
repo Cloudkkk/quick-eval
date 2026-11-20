@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从 BFCL 的公开提问出发，思考如何比较模型在中文和英文指令下的表现。">
+  <meta name="theme-color" content="#f8f9f4">
+  <title>当工具调用评测只有英文 · 云边笔记</title>
+  <link rel="icon" href="../cloud.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#reading">跳到正文</a>
+  <header class="site-header wrap" id="top">
+    <a class="brand" href="../"><img src="../cloud.svg" width="34" height="34" alt=""><span>云边笔记<span class="handle">C1oud</span></span></a>
+    <nav aria-label="主导航">
+      <a href="../#notes">笔记</a>
+      <a href="../#about">关于</a>
+      <a class="github" href="https://github.com/Cloudkkk">GitHub</a>
+    </nav>
+  </header>
+  <main class="article-main wrap">
+    <article>
+      <header class="article-banner">
+        <div class="article-meta"><span class="label eval">评测</span><time datetime="2025-10-11">2025.10.11</time></div>
+        <h1>当工具调用评测只有英文</h1>
+        <p>从 BFCL 的公开提问出发，思考如何比较模型在中文和英文指令下的表现。</p>
+      </header>
+      <div class="prose" id="reading">
+        <p>如果业务对话主要使用中文，一份以英文题目衡量工具调用能力的榜单能回答多少问题？Cloudkkk 在 Berkeley Function-Call Leaderboard 的讨论区提出了这个问题，并询问项目是否做过跨语言对照，以及是否考虑提供中文测试子集。</p>
+        <h2>先让两组题目可比</h2>
+        <p>一种评测设计是配对翻译同一批请求，保留工具 schema、正确调用和评分规则，再分别运行中文和英文版本。地名、日期及业务术语需要人工校对，以免翻译本身改变了题目的含义。若还要研究工具描述语言，可以单独做一轮对照。</p>
+        <h2>看差异出现在哪一步</h2>
+        <p>总体通过率可以搭配更具体的错误分类，例如工具选择错误、必填参数漏填、参数值理解错误。这样一来，即便两种语言的总分接近，也能判断它们是否在相同类型的任务上失败。这是从原讨论延伸的评测思路，结果需要配对实验验证。</p>
+        <p class="source">整理自 Cloudkkk 的公开讨论。<a href="https://github.com/ShishirPatil/gorilla/issues/1211">阅读 Berkeley Function-Call Leaderboard #1211 原文</a></p>
+        <a class="article-back" href="../#notes">返回笔记列表</a>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer wrap">
+    <a href="../">云边笔记 · C1oud</a>
+    <a href="#top">回到顶部</a>
+  </footer>
+</body>
+</html>

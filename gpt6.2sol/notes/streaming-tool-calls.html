@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从 Qwen 的一次无效工具调用报告，梳理流式分片与最终结果之间的调试边界。">
+  <meta name="theme-color" content="#f8f9f4">
+  <title>当流式工具调用合并出错 · 云边笔记</title>
+  <link rel="icon" href="../cloud.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#reading">跳到正文</a>
+  <header class="site-header wrap" id="top">
+    <a class="brand" href="../"><img src="../cloud.svg" width="34" height="34" alt=""><span>云边笔记<span class="handle">C1oud</span></span></a>
+    <nav aria-label="主导航">
+      <a href="../#notes">笔记</a>
+      <a href="../#about">关于</a>
+      <a class="github" href="https://github.com/Cloudkkk">GitHub</a>
+    </nav>
+  </header>
+  <main class="article-main wrap">
+    <article>
+      <header class="article-banner">
+        <div class="article-meta"><span class="label agent">Agent</span><time datetime="2025-10-20">2025.10.20</time></div>
+        <h1>当流式工具调用合并出错</h1>
+        <p>从 Qwen 的一次无效工具调用报告，梳理流式分片与最终结果之间的调试边界。</p>
+      </header>
+      <div class="prose" id="reading">
+        <p>模型流式返回工具调用时，函数名、调用标识和参数可能分散在多个分片里。框架需要把属于同一次调用的分片拼起来，再解析参数。最终出现一条无效调用时，单看错误输出，很难判断数据是在模型输出还是框架合并时出了问题。</p>
+        <h2>用同一段输入比较版本</h2>
+        <p>Cloudkkk 在 LangChain.js 的 issue 中记录了 Qwen 返回的工具调用分片及合并后的结果。报告把变化缩小到 <code>@langchain/core</code> 的 0.3.75 和 0.3.76，并指出分片中空字符串形式的 <code>id</code> 值值得检查。这个版本差异为维护者提供了一个具体的代码范围。</p>
+        <h2>把观测点放在合并前后</h2>
+        <p>排查同类问题时，可以同时保留分片顺序、每个分片的调用索引，以及合并后的参数文本。分别检查字段是缺失、为空还是带值，再用工具参数 schema 验证最终结果。这样能看出问题究竟发生在分组、拼接，还是解析阶段。</p>
+        <p class="source">整理自 Cloudkkk 的公开讨论。<a href="https://github.com/langchain-ai/langchainjs/issues/9237">阅读 LangChain.js #9237 原文</a></p>
+        <a class="article-back" href="../#notes">返回笔记列表</a>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer wrap">
+    <a href="../">云边笔记 · C1oud</a>
+    <a href="#top">回到顶部</a>
+  </footer>
+</body>
+</html>

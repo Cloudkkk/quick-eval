@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从 Cloudkkk 的公开 GitHub 活动整理的中文技术笔记，涵盖 Agent、模型评测与桌面开发。">
+  <meta name="theme-color" content="#f8f9f4">
+  <title>云边笔记 · C1oud</title>
+  <link rel="icon" href="cloud.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="blog.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#notes">跳到笔记</a>
+  <header class="site-header wrap" id="top">
+    <a class="brand" href="./"><img src="cloud.svg" width="34" height="34" alt=""><span>云边笔记<span class="handle">C1oud</span></span></a>
+    <nav aria-label="主导航">
+      <a href="#notes">笔记</a>
+      <a href="#about">关于</a>
+      <a class="github" href="https://github.com/Cloudkkk">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <a class="hero-handle" href="https://github.com/Cloudkkk">@Cloudkkk</a>
+        <h1 id="hero-title">云边笔记</h1>
+        <p>从一次异常、一条 issue 开始，记录 Agent 工具、模型评测与桌面开发中的具体问题。</p>
+        <a class="hero-link" href="#notes">浏览技术笔记</a>
+      </div>
+      <figure class="hero-image">
+        <img src="cloud-sea.jpg" width="1536" height="1024" alt="蓝天之下，深蓝色山脊从云海中露出" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section id="notes" class="notes" aria-labelledby="notes-heading">
+      <header class="section-heading">
+        <h2 id="notes-heading">技术笔记</h2>
+        <div class="filters" role="group" aria-label="筛选笔记分类" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="agent" aria-pressed="false">Agent</button>
+          <button type="button" data-filter="eval" aria-pressed="false">评测</button>
+          <button type="button" data-filter="desktop" aria-pressed="false">桌面开发</button>
+        </div>
+      </header>
+      <p class="visually-hidden" id="filter-status" role="status"></p>
+      <div class="entries">
+        <article class="entry" data-category="agent">
+          <div class="entry-meta"><time datetime="2025-10-20">2025.10.20</time><span class="label agent">Agent</span></div>
+          <div class="entry-copy">
+            <h3><a href="notes/streaming-tool-calls.html">当流式工具调用合并出错</a></h3>
+            <p>从 Qwen 的一次无效工具调用报告，梳理流式分片与最终结果之间的调试边界。</p>
+          </div>
+          <svg class="entry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </article>
+        <article class="entry" data-category="eval">
+          <div class="entry-meta"><time datetime="2025-10-11">2025.10.11</time><span class="label eval">评测</span></div>
+          <div class="entry-copy">
+            <h3><a href="notes/bfcl-language.html">当工具调用评测只有英文</a></h3>
+            <p>从 BFCL 的公开提问出发，思考如何比较模型在中文和英文指令下的表现。</p>
+          </div>
+          <svg class="entry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </article>
+        <article class="entry" data-category="desktop">
+          <div class="entry-meta"><time datetime="2024-11-28">2024.11.28</time><span class="label desktop">桌面开发</span></div>
+          <div class="entry-copy">
+            <h3><a href="notes/electron-transparent-window.html">4K 屏幕上的透明窗口为何变白</a></h3>
+            <p>一次 macOS 上的 Electron 窗口异常，提醒我们把屏幕和窗口尺寸写进复现条件。</p>
+          </div>
+          <svg class="entry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-heading">
+      <div class="about-mark" aria-hidden="true">C1</div>
+      <div>
+        <h2 id="about-heading">关于 C1oud</h2>
+        <p>GitHub 用户 <a href="https://github.com/Cloudkkk">@Cloudkkk</a>。本站根据公开的 GitHub 讨论整理技术笔记，日期对应原始讨论，每篇都附有出处。</p>
+      </div>
+      <a class="outline-link" href="https://github.com/Cloudkkk">查看 GitHub 主页</a>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <span>云边笔记 · C1oud</span>
+    <a href="#top">回到顶部</a>
+  </footer>
+</body>
+</html>

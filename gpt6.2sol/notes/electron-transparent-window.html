@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一次 macOS 上的 Electron 窗口异常，提醒我们把屏幕和窗口尺寸写进复现条件。">
+  <meta name="theme-color" content="#f8f9f4">
+  <title>4K 屏幕上的透明窗口为何变白 · 云边笔记</title>
+  <link rel="icon" href="../cloud.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#reading">跳到正文</a>
+  <header class="site-header wrap" id="top">
+    <a class="brand" href="../"><img src="../cloud.svg" width="34" height="34" alt=""><span>云边笔记<span class="handle">C1oud</span></span></a>
+    <nav aria-label="主导航">
+      <a href="../#notes">笔记</a>
+      <a href="../#about">关于</a>
+      <a class="github" href="https://github.com/Cloudkkk">GitHub</a>
+    </nav>
+  </header>
+  <main class="article-main wrap">
+    <article>
+      <header class="article-banner">
+        <div class="article-meta"><span class="label desktop">桌面开发</span><time datetime="2024-11-28">2024.11.28</time></div>
+        <h1>4K 屏幕上的透明窗口为何变白</h1>
+        <p>一次 macOS 上的 Electron 窗口异常，提醒我们把屏幕和窗口尺寸写进复现条件。</p>
+      </header>
+      <div class="prose" id="reading">
+        <p>Cloudkkk 在 macOS 13.5.1 的 Apple Silicon 设备上使用 Electron 33.2.1 时，发现原本透明的小窗口在外接 4K 屏幕上出现白底。报告附上了最小示例，并记录了一个局部条件。在该屏幕上，窗口宽度低于 162 px 时能观察到异常。</p>
+        <h2>把显示条件写进复现步骤</h2>
+        <p>桌面渲染还取决于窗口在哪块屏幕上、系统缩放如何设置、窗口以什么尺寸创建。遇到类似问题，可以用同一份最小示例逐项改变窗口宽度、显示器和 Electron 版本，记录哪些组合产生白底、哪些组合仍然透明。每次只改一个条件，更容易判断差异来自哪里。</p>
+        <h2>用原先的环境回测</h2>
+        <p>讨论中有人提出 Electron 35.1.3 可能已修复这一现象。Cloudkkk 随后回复，试用该版本时未出现白底。这个回测结果适用于报告中的设备组合，其他显示器和缩放设置仍有各自的测试条件。</p>
+        <p class="source">整理自 Cloudkkk 的公开讨论。<a href="https://github.com/electron/electron/issues/44884">阅读 Electron #44884 原文</a></p>
+        <a class="article-back" href="../#notes">返回笔记列表</a>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer wrap">
+    <a href="../">云边笔记 · C1oud</a>
+    <a href="#top">回到顶部</a>
+  </footer>
+</body>
+</html>
