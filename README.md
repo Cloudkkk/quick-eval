@@ -74,6 +74,7 @@
 | 目录 | 模型 | 生成日期 | 说明 |
 | --- | --- | --- | --- |
 | [3d-game-claw/opus-5.5/](3d-game-claw/opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-23 | 单文件 HTML，Three.js（r160，jsDelivr CDN）+ MediaPipe Face Landmarker 本地人脸追踪，头部耦合离轴投影（屏幕即玻璃窗），可选红蓝 3D |
+| [3d-game-claw/gpt-6/](3d-game-claw/gpt-6/index.html) | GPT-6，Codex 桌面端 | 2026-11-23 | **毛绒研究所**。Three.js 机舱、五种程序建模娃娃、MediaPipe 本地头部追踪，支持手动视角、键盘和触屏 |
 
 ### 备注（3d-game-claw/opus-5.5）
 
@@ -82,3 +83,7 @@
 - WASD/方向键移动爪子、空格下爪，10 个币、每次 20 秒倒计时；抓取成功率取决于爪子与娃娃的对准程度，抓不稳会中途掉落；6 种娃娃程序建模，抓到后进入战利品栏并补充新娃娃。
 - 摄像头需要在 `localhost` 或 https 下打开（如 `python3 -m http.server`）；需要联网加载 Three.js、MediaPipe 与人脸模型。头部追踪的方向和幅度未在真实摄像头上验证。
 
+### 备注（3d-game-claw/gpt-6）
+
+- 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，然后打开 `http://localhost:8000/3d-game-claw/gpt-6/`。Three.js、MediaPipe 和人脸模型随代码提供，启动无需构建或下载依赖。
+- 点击「开启摄像头」后正视镜头完成校准，左右歪头切换机舱视角。也可用滑杆手动调整。方向键、WASD 或触屏按钮移动夹爪，空格或「抓取娃娃」下爪。

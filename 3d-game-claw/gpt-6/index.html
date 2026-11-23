@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191322">
+  <meta name="description" content="歪歪头，换个角度看。用摄像头追踪头部倾斜的 3D 抓娃娃游戏。">
+  <title>毛绒研究所 · 3D 抓娃娃机</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-claw" viewBox="0 0 24 24"><path d="M12 2.5v5m-3 0h6l1.5 3L12 14l-4.5-3.5 1.5-3Zm-.8 3.5L4 14l-.5 4 2.5 2.5m9.8-9.5 4.2 3 .5 4-2.5 2.5M12 14v6.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 4-2.5v9L16 14"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l4-4v14l-4-4H4zM16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l4-4v14l-4-4H4zM16 10l4 4m0-4-4 4"/></symbol>
+    <symbol id="i-view" viewBox="0 0 24 24"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-11v5h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v2"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M5 11v9h14v-9M3 7h18v4H3zM12 7v13m0-13c-1-5-6-5-5-2 .4 1.5 3 2 5 2Zm0 0c1-5 6-5 5-2-.4 1.5-3 2-5 2Z"/></symbol>
+    <symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></symbol>
+    <symbol id="i-face" viewBox="0 0 40 40"><path d="M15 6H8a2 2 0 0 0-2 2v7m19-9h7a2 2 0 0 1 2 2v7M6 25v7a2 2 0 0 0 2 2h7m19-9v7a2 2 0 0 1-2 2h-7"/><path d="M15 16v2m10-2v2m-9 5c2 4 6 4 8 0"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <div class="brand-mark"><svg><use href="#i-claw"/></svg></div>
+        <div><strong>毛绒研究所</strong><span>PLUSH LAB</span></div>
+      </div>
+      <button type="button" id="sound" class="sound button-icon" aria-label="开启音效" aria-pressed="false" title="开启音效"><svg><use href="#i-muted"/></svg></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="eyebrow"><span></span> PLUSH ARCADE</p>
+        <h1 id="title">3D 抓娃娃机<span> ✦</span></h1>
+        <p class="intro-text">向左或向右歪歪头，从不同角度瞄准你喜欢的娃娃。</p>
+      </div>
+      <div class="totals" aria-label="游戏统计">
+        <div><span>抓取次数</span><strong id="attempts">00</strong></div>
+        <div><span>抓到娃娃</span><strong id="wins">00</strong></div>
+      </div>
+    </section>
+
+    <div class="game">
+      <section class="stage" aria-label="抓娃娃机 3D 视窗">
+        <div class="stage-grid"></div>
+        <div class="stage-top">
+          <span class="live-label"><i></i> 3D 视窗</span>
+          <span class="stage-mode" id="stage-mode"><svg><use href="#i-view"/></svg> 手动视角</span>
+        </div>
+        <div class="canvas-area" id="scene" role="img" aria-label="粉色抓娃娃机，透明机舱里有小熊、兔子、青蛙、小鸭和猫咪"></div>
+        <p class="scene-message" id="scene-message" hidden></p>
+        <div class="stage-bottom">
+          <output class="game-note" id="game-note" aria-live="polite"><svg><use href="#i-aim"/></svg><span>移动夹爪，瞄准娃娃</span></output>
+          <div class="view-controls" id="view-controls">
+            <label for="view" title="水平视角"><svg><use href="#i-view"/></svg><span class="sr-only">水平视角</span></label>
+            <input type="range" id="view" aria-label="手动水平视角" min="-100" max="100" value="0">
+            <button type="button" id="center-view" class="button-icon" aria-label="视角回中" title="视角回中"><svg><use href="#i-reset"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="游戏控制">
+        <section class="panel tracking">
+          <div class="panel-heading">
+            <div class="panel-icon"><svg><use href="#i-camera"/></svg></div>
+            <div><h2>头部追踪</h2><p>用摄像头控制观察角度</p></div>
+          </div>
+          <div class="tracker">
+            <div class="tracker-portrait" id="portrait">
+              <video id="video" autoplay muted playsinline hidden></video>
+              <svg><use href="#i-face"/></svg>
+            </div>
+            <div class="tracker-info">
+              <div class="tracker-state"><i id="tracking-dot"></i><span id="tracking-status" role="status">摄像头未开启</span></div>
+              <div class="meter" aria-hidden="true"><span id="meter-mark"></span></div>
+              <div class="meter-labels"><span>左</span><output id="head-angle">0°</output><span>右</span></div>
+            </div>
+          </div>
+          <button class="camera-button" type="button" id="camera"><svg><use href="#i-camera"/></svg><span>开启摄像头</span></button>
+          <button class="camera-button calibrate" type="button" id="calibrate" hidden><svg><use href="#i-reset"/></svg> 校准正视角</button>
+          <p class="privacy" id="privacy"><svg><use href="#i-lock"/></svg><span>画面仅在设备上处理</span></p>
+        </section>
+
+        <section class="panel controls">
+          <div class="panel-heading">
+            <div class="panel-icon"><svg><use href="#i-aim"/></svg></div>
+            <div><h2>抓取控制</h2><p>移动夹爪，再按下抓取</p></div>
+          </div>
+          <div class="move-controls">
+            <div class="move-copy"><strong>移动夹爪</strong><span>方向键 / WASD</span></div>
+            <div class="dpad" aria-label="移动夹爪">
+              <button class="up" type="button" data-direction="up" aria-label="向后移动"><svg><use href="#i-chevron"/></svg></button>
+              <button class="left" type="button" data-direction="left" aria-label="向左移动"><svg><use href="#i-chevron"/></svg></button>
+              <button class="down" type="button" data-direction="down" aria-label="向前移动"><svg><use href="#i-chevron"/></svg></button>
+              <button class="right" type="button" data-direction="right" aria-label="向右移动"><svg><use href="#i-chevron"/></svg></button>
+            </div>
+          </div>
+          <button type="button" class="grab" id="grab"><svg><use href="#i-claw"/></svg><span>抓取娃娃</span><kbd>SPACE</kbd></button>
+        </section>
+      </aside>
+    </div>
+
+    <section class="collection panel" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <div class="panel-icon"><svg><use href="#i-gift"/></svg></div>
+        <div><h2 id="collection-title">奖品图鉴</h2><p>已收集 <strong id="types-found">0</strong> / 5 种</p></div>
+      </div>
+      <ul class="prizes" id="prizes"></ul>
+    </section>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
