@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>立体视窗抓娃娃机 · Stereo Head-Tracked Claw Machine</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-viewport Stereoscopic WebGL2 Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="hud-group">
+      <div class="glass-panel brand-badge">
+        <span class="brand-icon">🕹️</span>
+        <div>
+          <div class="brand-title">立体视觉抓娃娃机 · STEREO CLAW</div>
+          <div class="brand-sub">向左/右倾斜头部即可侧视机内纵深，精准对齐抓钩</div>
+        </div>
+      </div>
+
+      <div class="glass-panel stats-bar">
+        <div class="stat-item">
+          <span class="stat-label">得分</span>
+          <span class="stat-value gold" id="statScore">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">已抓获</span>
+          <span class="stat-value cyan" id="statCaught">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">机内剩余</span>
+          <span class="stat-value" id="statRemain">16</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <select id="stereoModeSelect" class="hud-select" title="立体显示模式">
+        <option value="offaxis">🪟 裸眼离轴立体窗 (推荐)</option>
+        <option value="anaglyph">👓 红蓝 3D 立体眼镜</option>
+        <option value="sbs">👀 双目平行分屏立体</option>
+      </select>
+      <button id="btnSound" class="hud-btn" type="button">🔊 音效开</button>
+      <button id="btnSettings" class="hud-btn" type="button">⚙️ 参数</button>
+    </div>
+  </header>
+
+  <!-- Floating Toast Banner -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Settings Drawer -->
+  <aside id="settingsDrawer" class="glass-panel settings-drawer hidden">
+    <div class="settings-title">立体视觉与追踪参数</div>
+
+    <label class="setting-row">
+      <span class="setting-row-head">
+        <span>头部位移视角灵敏度</span>
+        <span id="valPosGain">2.8</span>
+      </span>
+      <input id="rangePosGain" type="range" min="0.8" max="5.5" step="0.1" value="2.8" />
+    </label>
+
+    <label class="setting-row">
+      <span class="setting-row-head">
+        <span>歪头倾斜侧视增益</span>
+        <span id="valTiltGain">4.5</span>
+      </span>
+      <input id="rangeTiltGain" type="range" min="0.0" max="8.0" step="0.1" value="4.5" />
+    </label>
+
+    <label class="setting-row">
+      <span class="setting-row-head">
+        <span>画面随歪头轻微滚转</span>
+        <span id="valRollMix">0%</span>
+      </span>
+      <input id="rangeRollMix" type="range" min="0.0" max="0.5" step="0.02" value="0.0" />
+    </label>
+
+    <label class="setting-row">
+      <span class="setting-row-head">
+        <span>双目瞳距（红蓝/分屏）</span>
+        <span id="valIpd">0.38</span>
+      </span>
+      <input id="rangeIpd" type="range" min="0.12" max="0.80" step="0.02" value="0.38" />
+    </label>
+
+    <label class="setting-check">
+      <span>摄像头画面水平镜像</span>
+      <input id="chkMirror" type="checkbox" checked />
+    </label>
+
+    <label class="setting-check">
+      <span>显示垂直瞄准激光束</span>
+      <input id="chkLaser" type="checkbox" />
+    </label>
+
+    <label class="setting-check">
+      <span>显示机柜前玻璃微反光</span>
+      <input id="chkGlass" type="checkbox" checked />
+    </label>
+  </aside>
+
+  <!-- Bottom-Left Head Tracker PIP -->
+  <section id="trackerCard" class="glass-panel tracker-card">
+    <div class="tracker-header">
+      <div class="tracker-title-wrap">
+        <span id="trackerStatusDot" class="status-dot"></span>
+        <span id="trackerStatusText">自动立体演示</span>
+      </div>
+      <button id="btnTogglePip" class="mini-link-btn" type="button">收起</button>
+    </div>
+
+    <div class="tracker-body">
+      <div class="preview-frame">
+        <canvas id="trackerPreview" width="200" height="150"></canvas>
+      </div>
+
+      <div class="telemetry-row">
+        <span>倾角 <strong id="readoutRoll">+0.0°</strong></span>
+        <span>视点 X <strong id="readoutEyeX">+0.00</strong></span>
+      </div>
+
+      <div class="mode-pills">
+        <button class="mode-pill" data-track-mode="camera" type="button">摄像头</button>
+        <button class="mode-pill" data-track-mode="mouse" type="button">鼠标</button>
+        <button class="mode-pill active" data-track-mode="demo" type="button">演示</button>
+      </div>
+
+      <div class="tracker-actions">
+        <button id="btnToggleCamera" class="btn-primary-cam" type="button">开启摄像头追踪</button>
+        <button id="btnCalibrate" class="btn-calib" type="button" title="快捷键 C">校准</button>
+      </div>
+
+      <div id="trackerError" class="tracker-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Bottom-Center Arcade Controls -->
+  <section class="glass-panel arcade-dock">
+    <div class="dpad" aria-label="方向控制">
+      <button class="dpad-btn dpad-up" data-dir="up" type="button" title="向里移动 (W/↑)">▲</button>
+      <button class="dpad-btn dpad-left" data-dir="left" type="button" title="向左移动 (A/←)">◀</button>
+      <button class="dpad-btn dpad-down" data-dir="down" type="button" title="向外移动 (S/↓)">▼</button>
+      <button class="dpad-btn dpad-right" data-dir="right" type="button" title="向右移动 (D/→)">▶</button>
+    </div>
+
+    <div class="dock-center">
+      <div id="clawStateBadge" class="claw-state-badge">就绪 · 移动抓钩对齐</div>
+      <button id="btnDrop" class="btn-drop" type="button">抓！DROP</button>
+      <div class="dock-hints">WASD / 方向键移动 · 空格下抓 · Q/E 辅助侧视 · C 校准</div>
+    </div>
+
+    <button id="btnRestock" class="btn-restock" type="button" title="重新装满玩偶 (R)">🧸 补满</button>
+  </section>
+
+  <!-- Bottom-Right Prize Shelf -->
+  <aside class="glass-panel shelf-card">
+    <div class="shelf-title">
+      <span>🏆 战利品陈列架</span>
+    </div>
+    <div id="prizeShelfEmpty" class="shelf-empty">
+      还没有抓到玩偶哦！<br />试着向左/右歪头观察前后深度，瞄准 ⭐ 星耀限定（300分）！
+    </div>
+    <div id="prizeShelfList" class="shelf-list"></div>
+  </aside>
+
+  <!-- WebGL Fallback Error -->
+  <div id="webglError" class="webgl-error hidden"></div>
+
+  <!-- Scripts (classic order so both http://localhost and file:// work cleanly) -->
+  <script src="js/math3d.js"></script>
+  <script src="js/engine3d.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/headTracker.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

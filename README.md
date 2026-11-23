@@ -75,6 +75,7 @@
 | --- | --- | --- | --- |
 | [3d-game-claw/opus-5.5/](3d-game-claw/opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-23 | 单文件 HTML，Three.js（r160，jsDelivr CDN）+ MediaPipe Face Landmarker 本地人脸追踪，头部耦合离轴投影（屏幕即玻璃窗），可选红蓝 3D |
 | [3d-game-claw/gpt-6/](3d-game-claw/gpt-6/index.html) | GPT-6，Codex 桌面端 | 2026-11-23 | **毛绒研究所**。Three.js 机舱、五种程序建模娃娃、MediaPipe 本地头部追踪，支持手动视角、键盘和触屏 |
+| [3d-game-claw/gemini-4-neon/](3d-game-claw/gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-23 | 零依赖纯 WebGL2 渲染引擎（1024×1024 实时软阴影 + 动态聚光灯/霓虹灯）+ 内置离线本地计算机视觉头部/倾角追踪（自适应肤色聚类 + 双眼暗谷 + PCA 主轴融合 + One-Euro 滤波），支持裸眼离轴立体窗 / 红蓝 3D / 双目平行分屏 |
 
 ### 备注（3d-game-claw/opus-5.5）
 
@@ -87,3 +88,10 @@
 
 - 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，然后打开 `http://localhost:8000/3d-game-claw/gpt-6/`。Three.js、MediaPipe 和人脸模型随代码提供，启动无需构建或下载依赖。
 - 点击「开启摄像头」后正视镜头完成校准，左右歪头切换机舱视角。也可用滑杆手动调整。方向键、WASD 或触屏按钮移动夹爪，空格或「抓取娃娃」下爪。
+
+### 备注（3d-game-claw/gemini-4-neon）
+
+- 游戏名 **立体视觉抓娃娃机 · STEREO CLAW**：纯静态多文件结构（`index.html` + `styles.css` + `js/`），零外部 CDN 依赖、完全离线可运行；屏幕玻璃平面锁定在 Z=0，采用非对称离轴视锥投影实现真实箱体运动视差，支持一键切换裸眼离轴立体窗、红蓝 3D 眼镜与双目分屏模式。
+- 头部追踪优先调用原生 `FaceDetector` 并内置零依赖本地 CV 引擎，同时感知头部左右位移与歪头倾角（roll），附带实时画中画追踪监控窗、一键居中校准（`C`）与灵敏度参数面板；无摄像头时支持鼠标模拟、`Q`/`E` 侧视与自动立体演示。
+- `WASD`/方向键或屏幕虚拟方向键控制双轴天车，`Space`/`Enter` 下抓，7 种程序建模毛绒玩偶（含 300 分稀有 **星耀限定**），带钟摆惯性摆动、深度对齐度抓力判定、Web Audio 街机合成音效与战利品陈列架；机内剩余 ≤ 3 只时自动补满（或按 `R` 手动补满）。
+- 摄像头权限需在 `localhost` 或 `https` 下使用，目录内附带 macOS 一键启动脚本 `start.command`（监听 `127.0.0.1:8765`）。头部追踪已在合成多角度人脸样本上验证通过，未在真实物理摄像头上实测。
