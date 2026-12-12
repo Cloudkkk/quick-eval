@@ -27,7 +27,7 @@
 | [blog/opus-5.5/](blog/opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-20 | 单文件 HTML，头像以 base64 内嵌，字体走 Google Fonts |
 | [blog/gpt6.2sol/](blog/gpt6.2sol/index.html) | GPT-6.2 Sol，Codex 桌面端 | 2026-11-20 | 静态 HTML、CSS 和 JavaScript，含三篇独立笔记及本地云海封面 |
 | [blog/gemini-4-neon/](blog/gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-20 | 多文件纯静态（HTML/CSS/JS），无构建依赖，内置水景 Canvas 与五声合成音，字体走 Google Fonts |
-| [blog/codex-pixel/](blog/codex-pixel/index.html) | OpenAI，Codex 桌面端（模型版本未注明） | 2026-12-12 | 「小马过河」像素风静态博客，含五篇根据公开项目整理的示例文章、本地插画、搜索、深色模式与合成音乐 |
+| [blog/gpt6.3Astra/](blog/gpt6.3Astra/index.html) | GPT-6.3 Astra，Codex 桌面端 | 2026-12-12 | 「小马过河」像素风静态博客，含五篇根据公开项目整理的示例文章、本地插画、搜索、深色模式与合成音乐 |
 
 ### 备注（blog/opus-5.5）
 
