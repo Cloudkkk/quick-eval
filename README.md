@@ -52,6 +52,7 @@
 | [3d-game-snake/gemini-4-neon/](3d-game-snake/gemini-4-neon/index.html) | Gemini 4 Neon（High），Codex 桌面端 | 2026-11-20 | Three.js + 自定义漫画网点/海面/天穹 GLSL 着色器，100% 程序生成 3D 模型、手绘 Canvas 贴图、SVG UI 与 Web Audio 音效；已打包单文件离线可玩 `index.html`，并保留完整模块化 `src/` 源码 |
 | [3d-game-snake/opus-5.5/](3d-game-snake/opus-5.5/index.html) | Claude Opus 5.5（`claude-opus-5-5`），Claude Code 桌面端 | 2026-11-20 | 单文件 HTML，Three.js（r160，jsDelivr CDN）+ 卡通三阶光照与背面描边，模型、贴图、地形全部程序生成，Web Audio 合成音乐与音效，字体走 Google Fonts |
 | [3d-game-snake/gpt6.2sol/](3d-game-snake/gpt6.2sol/index.html) | GPT-6.2 Sol，Codex 桌面端 | 2026-11-20 | **Orbit Serpent · 星环贪吃蛇**。WebGL 与 Canvas 程序绘制晶体星球和蛇身，Web Audio 合成音效，支持键盘和触屏，无需构建或联网 |
+| [3d-game-snake/gpt6.3Astra/](3d-game-snake/gpt6.3Astra/index.html) | GPT-6.3 Astra，Codex 桌面端 | 2026-12-12 | **Snake Planet · 贪吃蛇星球**。Three.js 程序生成微缩星球与蛇身，Web Audio 合成音效，支持键盘和滑动转向、三档速度与四种配色。单文件离线可玩，附源码与测试 |
 
 ### 备注（3d-game-snake/gemini-4-neon）
 

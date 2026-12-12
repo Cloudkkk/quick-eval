@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>Snake Planet · 贪吃蛇星球 · gpt6.3Astra</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :root {
+      --ink: #161940;
+      --paper: #fff9e6;
+      --sun: #ffda46;
+      --edge: 3px;
+      --pad: clamp(18px, 3.1vw, 54px);
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Arial Rounded MT Bold", ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui,
+        sans-serif;
+      font-weight: 800;
+      background: #101333;
+      touch-action: none;
+    }
+    main {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 55%, #4e63aa 0%, #313981 36%, transparent 73%),
+        linear-gradient(162deg, #0e143d, #191f56 55%, #342660);
+      isolation: isolate;
+    }
+    #space,
+    #scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #scene {
+      z-index: 1;
+    }
+    #brand {
+      position: absolute;
+      width: clamp(190px, 17.6vw, 298px);
+      left: calc(var(--pad) - 0.8vw);
+      top: calc(var(--pad) * 0.64);
+      transform: rotate(-7deg);
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    #tools,
+    #score {
+      display: flex;
+      position: absolute;
+      align-items: center;
+      gap: 12px;
+      top: min(3vh, var(--pad));
+      z-index: 3;
+    }
+    #tools {
+      right: var(--pad);
+    }
+    #score {
+      left: 50%;
+      transform: translateX(-50%);
+      gap: 0;
+    }
+    button,
+    .plate {
+      color: var(--ink);
+      border: var(--edge) solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper);
+      box-shadow:
+        0 4px 0 var(--ink),
+        inset 0 -4px 0 #dccaba,
+        inset 0 3px 0 #fffefb;
+    }
+    button {
+      cursor: pointer;
+      transition:
+        transform 0.16s,
+        filter 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 5px;
+    }
+    @media (hover: hover) {
+      button:hover {
+        transform: translateY(-3px) scale(1.045);
+        filter: brightness(1.04);
+      }
+    }
+    button:active {
+      transform: translateY(3px) scale(0.97);
+    }
+    .icon {
+      width: clamp(46px, 4vw, 64px);
+      aspect-ratio: 1;
+    }
+    .icon svg,
+    .action svg {
+      width: 53%;
+      height: 53%;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.7;
+    }
+    #score {
+      padding: 0 21px;
+      height: clamp(48px, 3.9vw, 64px);
+      font:
+        1000 clamp(22px, 1.95vw, 33px) / 1 ui-rounded,
+        "Arial Rounded MT Bold",
+        system-ui;
+      letter-spacing: 0.02em;
+    }
+    #score svg {
+      height: 70%;
+      width: 1.45em;
+      overflow: visible;
+      margin-right: 9px;
+    }
+    #score i {
+      height: 48%;
+      background: #decfb8;
+      width: 3px;
+      border-radius: 2px;
+      margin: 0 20px;
+    }
+    #score b {
+      min-width: 1.25em;
+      text-align: center;
+    }
+    #dock {
+      position: absolute;
+      bottom: max(3.7vh, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: grid;
+      justify-items: center;
+      gap: clamp(17px, 2.9vh, 36px);
+      white-space: nowrap;
+    }
+    .action {
+      background: linear-gradient(#ffe86c, #ffd13c 76%);
+      box-shadow:
+        0 6px 0 var(--ink),
+        inset 0 -6px #f5a032,
+        inset 0 4px #fff8a5;
+      border: 4px solid var(--ink);
+      height: clamp(64px, 8.7vh, 95px);
+      width: clamp(242px, 29vh, 334px);
+      font-size: clamp(25px, 3.4vh, 38px);
+      letter-spacing: 0.06em;
+      font-weight: 1000;
+      gap: 0.45em;
+      text-shadow: 0 1px var(--ink);
+      position: relative;
+    }
+    .action svg {
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+    }
+    .action:before {
+      content: "";
+      width: 8%;
+      height: 5px;
+      background: #ffffc2;
+      position: absolute;
+      left: 9%;
+      top: 12%;
+      border-radius: 8px;
+      transform: rotate(-11deg);
+    }
+    #start:after,
+    #start span:after {
+      content: "";
+      position: absolute;
+      top: 26%;
+      right: -17%;
+      width: 11%;
+      height: 48%;
+      background: var(--sun);
+      clip-path: polygon(
+        0 40%,
+        99% 30%,
+        100% 55%,
+        0 54%,
+        0 40%,
+        6% 20%,
+        58% 0,
+        64% 13%,
+        8% 29%,
+        0 40%,
+        8% 67%,
+        65% 87%,
+        55% 100%,
+        4% 76%
+      );
+    }
+    #start span:after {
+      left: -17%;
+      transform: scaleX(-1);
+    }
+    .hints {
+      color: #e2e5ff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(13px, 1.1vw, 17px);
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 2px #191944;
+    }
+    kbd {
+      font: 900 0.94em/1.1 system-ui;
+      color: var(--ink);
+      background: #fcfaff;
+      border-radius: 6px;
+      padding: 4px 5px;
+      min-width: 1.85em;
+      box-shadow: 0 3px #a9add6;
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 3px;
+      text-shadow: none;
+    }
+    kbd svg {
+      width: 1.1em;
+      height: 1.1em;
+      stroke: currentColor;
+      stroke-width: 3.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .hints small {
+      margin: 0 0.35em;
+      font-size: 1em;
+    }
+    .hints i {
+      width: 2px;
+      height: 16px;
+      background: #aaaeda65;
+      margin: 0 12px;
+    }
+    .touch {
+      display: none;
+    }
+    #shade {
+      position: absolute;
+      inset: 0;
+      background: #090d30a8;
+      backdrop-filter: blur(6px);
+      z-index: 6;
+      display: grid;
+      place-items: center;
+    }
+    #card {
+      position: relative;
+      background: var(--paper);
+      border: 4px solid;
+      border-radius: 36px;
+      box-shadow:
+        0 9px var(--ink),
+        inset 0 -7px #ecdcc4;
+      padding: 32px;
+      max-width: min(400px, 91vw);
+      width: 100%;
+      text-align: center;
+      max-height: 92dvh;
+      overflow: auto;
+      touch-action: pan-y;
+      animation: appear 0.22s both;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.95);
+      }
+    }
+    h2 {
+      font-size: 28px;
+      margin: 0 0 20px;
+      font-weight: 1000;
+    }
+    #close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      box-shadow: none;
+      border: 0;
+      background: #eee7d8;
+    }
+    #card .action {
+      width: 100%;
+      height: 59px;
+      font-size: 22px;
+      margin: 26px auto 4px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 8px;
+      gap: 10px;
+    }
+    .row > button {
+      font-size: 16px;
+      flex: 1;
+      border-width: 2px;
+      padding: 10px 0;
+      box-shadow: 0 2px var(--ink);
+    }
+    .row > .active {
+      background: #ffda46;
+    }
+    .row button.skin {
+      padding: 5px 0;
+    }
+    .skin svg {
+      width: 44px;
+      height: 35px;
+    }
+    #card p {
+      text-align: left;
+      line-height: 1.7;
+      font-weight: 550;
+      margin: 12px 0;
+      font-size: 16px;
+    }
+    #card .record {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 850;
+    }
+    .record strong {
+      display: block;
+      font:
+        1000 58px/1.25 ui-rounded,
+        system-ui;
+      color: #ffbc22;
+      -webkit-text-stroke: 2.5px var(--ink);
+    }
+    .secondary {
+      margin: 21px auto 0;
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 5px 22px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 760px), (pointer: coarse) {
+      .hints {
+        display: none;
+      }
+      .touch {
+        display: flex;
+        gap: 9px;
+      }
+      .touch svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+    @media (max-width: 760px) {
+      :root {
+        --edge: 2.5px;
+        --pad: 18px;
+      }
+      #brand {
+        width: min(40vw, 188px);
+        left: 12px;
+        top: 18px;
+      }
+      #tools {
+        gap: 7px;
+        top: 25px;
+        right: 14px;
+      }
+      .icon {
+        width: 42px;
+      }
+      #score {
+        top: min(17vh, 34vw);
+        height: 43px;
+        font-size: 20px;
+        padding: 0 14px;
+      }
+      #score i {
+        margin: 0 14px;
+      }
+      #dock {
+        bottom: max(6vh, 24px);
+      }
+      main:not(.home) #brand {
+        opacity: 0;
+      }
+      main:not(.home) #score {
+        top: 25px;
+        left: 14px;
+        transform: none;
+      }
+      main:not(.home) #help {
+        display: none;
+      }
+    }
+    @media (max-height: 580px) {
+      :root {
+        --pad: 14px;
+        --edge: 2px;
+      }
+      #brand {
+        width: min(22vw, 145px);
+        top: 10px;
+      }
+      #tools {
+        gap: 6px;
+        top: 14px;
+      }
+      .icon {
+        width: 36px;
+      }
+      #score,
+      main:not(.home) #score {
+        font-size: 17px;
+        height: 36px;
+        top: 12px;
+        padding: 0 10px;
+      }
+      #score i {
+        margin: 0 11px;
+      }
+      #dock {
+        bottom: 4vh;
+        gap: 10px;
+      }
+      .action {
+        height: 46px;
+        width: 176px;
+        font-size: 19px;
+        border-width: 3px;
+      }
+      .hints {
+        display: none;
+      }
+    }
+
+    .twinkle {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      background: #fffde5;
+      border-radius: 50%;
+      box-shadow: 0 0 5px 1px #82c9ff;
+      width: 3px;
+      height: 3px;
+      animation: pulse 4s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%,
+      70%,
+      100% {
+        opacity: 0.08;
+        transform: scale(0.65);
+      }
+      85% {
+        opacity: 0.92;
+        transform: scale(1.2);
+      }
+    }
+    .reward {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      color: #ffec52;
+      -webkit-text-stroke: 5px #202048;
+      paint-order: stroke fill;
+      font:
+        1000 clamp(23px, 4.6vh, 52px) / 1 ui-rounded,
+        system-ui;
+      animation: reward 0.78s both;
+    }
+    @keyframes reward {
+      0% {
+        opacity: 0;
+        transform: translate(36%, -85%) scale(0.36);
+      }
+      22% {
+        opacity: 1;
+        transform: translate(54%, -150%) scale(1.13);
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(87%, -260%) scale(0.9);
+      }
+    }
+    @media (min-width: 761px) and (max-height: 830px) {
+      #score {
+        top: 2.2vh;
+        height: clamp(42px, 6.45vh, 54px);
+        font-size: clamp(19px, 3.1vh, 25px);
+      }
+    }
+    @media (min-width: 761px) and (max-height: 690px) {
+      #dock {
+        gap: 16px;
+        bottom: 3vh;
+      }
+      .action {
+        height: 55px;
+        font-size: 23px;
+        width: 222px;
+      }
+    }
+    @media (max-width: 760px) and (min-height: 581px) {
+      #score {
+        top: min(17vh, 34vw);
+      }
+    }
+    @media (max-width: 385px) {
+      main:not(.home) #score {
+        font-size: 17px;
+        padding: 0 9px;
+      }
+      main:not(.home) #score i {
+        margin: 0 8px;
+      }
+    }
+    @media (max-height: 580px) and (max-width: 540px) {
+      #brand {
+        display: none;
+      }
+      #score {
+        left: 11px;
+        transform: none;
+        top: 14px;
+      }
+      #tools {
+        right: 11px;
+      }
+      .icon {
+        width: 34px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle {
+        animation: none;
+      }
+      #card {
+        animation: none;
+      }
+    }
+  </style>
+  <main class="home">
+    <canvas id="space"></canvas><canvas id="scene" aria-label="贪吃蛇的三维星球"></canvas>
+    <svg width="0" height="0" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z" stroke="none" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4l8 8-8 8" /></symbol>
+        <symbol id="sound" viewBox="0 0 28 28">
+          <path fill="currentColor" d="M3 10H7L14 4V24L7 18H3Z" />
+          <path d="M19 10q4 4 0 8m3-12q8 8 0 16" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 28 28">
+          <path fill="currentColor" d="M3 10H7L14 4V24L7 18H3Z" />
+          <path d="M19 11l6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="gear" viewBox="0 0 28 28">
+          <path
+            fill="currentColor"
+            stroke="none"
+            fill-rule="evenodd"
+            d="M11 1h6l1 3 2 1 3-1 3 4-2 3 1 2 2 1-1 6-4 .3-1 1-.2 3-5 2-2-2-2-.3-3 2-5-4 1-3-1-2-3-1 1-6 3-.7 1-1-1-3 5-3 2 2ZM19 14A5 5 0 1 0 9 14A5 5 0 1 0 19 14"
+          />
+        </symbol>
+        <symbol id="question" viewBox="0 0 26 26">
+          <path d="M6.8 8C7 1.2 20 1.4 19 8C18.4 12.6 13 11.6 13 15.8" stroke-width="4.5" />
+          <circle cx="13" cy="22" r="2.5" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5V19M17 5V19" stroke-width="5.8" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5" /></symbol>
+      </defs>
+    </svg>
+    <svg id="brand" role="img" aria-label="Snake Planet" viewBox="0 0 262 152"></svg>
+    <div id="score" class="plate" aria-live="polite">
+      <svg viewBox="0 0 40 40">
+        <g stroke="#231936" stroke-width="2.6" stroke-linejoin="round">
+          <path d="M20 13C5 5-1 20 7 32Q12 40 20 37Q30 41 35 29C41 12 29 8 20 13" fill="#ff5043" />
+          <path d="M20 14Q21 6 16 3" fill="none" stroke-linecap="round" stroke-width="3.6" />
+          <path d="M21 10Q23 -1 34 3Q32 12 21 10" fill="#81df47" />
+        </g>
+        <path fill="#d71f38" d="M6 26Q19 39 35 21Q33 38 23 36L20 35Q10 39 6 26" />
+        <ellipse cx="11" cy="19" rx="2.8" ry="4.2" fill="#fff3d9" transform="rotate(33 11 19)" />
+      </svg>
+      <b id="points">0</b><i></i>
+      <svg viewBox="0 0 40 40">
+        <g stroke="#261c39" stroke-width="2.7" fill="#ffbe28" stroke-linejoin="round">
+          <path d="M11 8H2Q2 22 14 22M29 8H38Q38 22 26 22" fill="none" stroke-width="5" />
+          <path
+            d="M11 8H2Q2 22 14 22M29 8H38Q38 22 26 22"
+            fill="none"
+            stroke="#ffd436"
+            stroke-width="1.8"
+          />
+          <path d="M17 24V29L10 34V37H30V34L23 29V24" />
+          <path fill="#ffda33" d="M8 4H32Q32 26 20 26Q8 26 8 4Z" />
+        </g>
+        <path fill="#fff7c1" d="M20 7L22 12L27 12L23 16L24 21L20 18L16 21L17 16L13 12L18 12Z" />
+      </svg>
+      <b id="best">0</b>
+    </div>
+    <div id="tools">
+      <button id="audio" class="icon" title="音效" aria-label="音效">
+        <svg><use href="#sound" /></svg>
+      </button>
+      <button id="settings" class="icon" title="游戏设置" aria-label="游戏设置">
+        <svg><use href="#gear" /></svg>
+      </button>
+      <button id="help" class="icon" title="玩法说明" aria-label="玩法说明">
+        <svg><use href="#question" /></svg>
+      </button>
+      <button id="hold" class="icon" title="暂停" aria-label="暂停" hidden>
+        <svg><use href="#pause" /></svg>
+      </button>
+    </div>
+    <div id="dock">
+      <button class="action" id="start">
+        <svg><use href="#play" /></svg><span>开始游戏</span>
+      </button>
+      <div class="hints">
+        <kbd
+          ><svg style="transform: rotate(180deg)"><use href="#arrow" /></svg></kbd
+        ><kbd
+          ><svg style="transform: rotate(-90deg)"><use href="#arrow" /></svg></kbd
+        ><kbd
+          ><svg style="transform: rotate(90deg)"><use href="#arrow" /></svg></kbd
+        ><kbd
+          ><svg><use href="#arrow" /></svg></kbd
+        ><small>或</small><kbd>WASD</kbd><small>控制方向</small><i></i><kbd>空格</kbd><small>暂停</small>
+      </div>
+      <div class="hints touch">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M8 22L3 15Q3 12 7 14L9 16V6Q11 3 13 6V12Q22 11 21 16L20 22M2 4H6M18 4H22M4 2L2 4L4 6M20 2L22 4L20 6"
+          /></svg
+        >上下左右滑动控制方向
+      </div>
+    </div>
+    <div id="shade" hidden>
+      <section id="card" role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+    </div>
+  </main>
+  <script>
+    /*GAME*/
+  </script>
+</html>
